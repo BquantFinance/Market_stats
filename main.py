@@ -224,10 +224,12 @@ with st.expander("⚙ Opciones avanzadas"):
     ac1, ac2, ac3 = st.columns(3)
     with ac1:
         DEF_H = [1,2,3,4,8,13,26,39,52]
-        sel_h = st.multiselect("Horizontes", DEF_H, DEF_H,
-                               format_func=lambda x: f"{HL.get(x,str(x)+'S')} ({x}s)")
-        if not sel_h: st.error("Selecciona ≥1"); st.stop()
-        sel_h = sorted(sel_h)
+        H_LABELS = ["1S","2S","3S","1M","2M","3M","6M","9M","1A"]
+        h_range = st.select_slider("Rango de horizontes",
+                                   options=H_LABELS, value=("1S","1A"))
+        i_start = H_LABELS.index(h_range[0])
+        i_end = H_LABELS.index(h_range[1])
+        sel_h = DEF_H[i_start:i_end+1]
     with ac2:
         mag_filter = st.number_input("Magnitud mín %", 0.0, 20.0, 0.0, 0.1, help="0 = cualquier caída")
         gap_val = st.number_input("Gap entre señales (sem)", 0, 52, 4, 1)
@@ -258,7 +260,9 @@ def fetch(tk):
 
 def prep(df, mag=0.0):
     df = df.copy(); df["ret"] = df["Close"].pct_change()
-    df["dn"] = (df["ret"] < -mag/100).astype(int); return df
+    df["dn"] = (df["ret"] < -mag/100).astype(int)
+    df["sma40"] = df["Close"].rolling(40, min_periods=40).mean()  # ~200-day MA
+    return df
 
 def sig_xofy(df, x, y, g):
     df = df.copy(); df["rd"] = df["dn"].rolling(y, min_periods=y).sum()
@@ -278,25 +282,29 @@ def sig_consec(df, n, g):
     return df, f
 
 def fwd_ret(df, sd, hs):
-    """Forward returns + max loss + max DD + recovery + weeks to bottom."""
+    """Forward returns + max loss + max DD + recovery + weeks to bottom + regime."""
     c = df["Close"]; mh = max(hs); rows = []
+    sma = df["sma40"] if "sma40" in df.columns else None
     for d in sd:
         i = c.index.get_loc(d); p = c.iloc[i]
         r = {"date":d, "price":p}
+        # Regime: bull if above 40w SMA, bear if below
+        if sma is not None and pd.notna(sma.iloc[i]):
+            r["regime"] = "🐂" if p >= sma.iloc[i] else "🐻"
+        else:
+            r["regime"] = "—"
         for h in hs:
             t = i+h; r[f"{h}w"] = (c.iloc[t]/p-1) if t < len(c) else np.nan
-        # Max loss + weeks to bottom
         e = min(i+mh+1, len(c))
         if i+1 < e:
             fut = c.iloc[i:e]
             mn_val = fut.min(); mn_idx = fut.values.argmin()
             r["mloss"] = mn_val/p-1
-            r["w2b"] = mn_idx  # weeks to bottom (0 = signal week itself)
+            r["w2b"] = mn_idx
             pk = c.iloc[max(0,i-mh):i+1].max()
             r["mdd"] = mn_val/pk-1
         else:
             r["mloss"] = r["mdd"] = r["w2b"] = np.nan
-        # Recovery
         lim = min(i+mh*2, len(c)); rw = np.nan
         for fi in range(i+1, lim):
             if c.iloc[fi] >= p: rw = fi-i; break
@@ -390,7 +398,7 @@ def _fp(v):
     return f"{v:+.2%}" if v!=0 else "0.00%"
 
 def build_fwd(fdf, hs):
-    cols = [("Fecha","date","dt"),("Precio","price","pr")]
+    cols = [("Fecha","date","dt"),("Rég","regime","txt"),("Precio","price","pr")]
     for h in hs: cols.append((HL.get(h,f"{h}S"), f"{h}w", "pct"))
     cols += [("Máx Pérdida","mloss","pct"),("Sem→Suelo","w2b","w"),("Máx DD","mdd","pct"),("Rec","rec","w")]
     hdr = "".join(f'<th>{c[0]}</th>' for c in cols)
@@ -400,6 +408,7 @@ def build_fwd(fdf, hs):
         for nm,k,fmt in cols:
             v = row.get(k, np.nan)
             if fmt=="dt": cells += f'<td style="text-align:left">{v.strftime("%Y-%m-%d") if pd.notna(v) else "—"}</td>'
+            elif fmt=="txt": cells += f'<td style="text-align:center">{v}</td>'
             elif fmt=="pr": cells += f'<td>{v:.2f}</td>'
             elif fmt=="pct": cells += f'<td class="{_cc(v)}">{_fp(v)}</td>'
             elif fmt=="w": cells += f'<td class="muted">{"—" if pd.isna(v) else f"{int(v)}s"}</td>'
@@ -408,6 +417,7 @@ def build_fwd(fdf, hs):
     fc = ""
     for nm,k,fmt in cols:
         if fmt=="dt": fc += f'<td style="text-align:left">Resumen (N={len(fdf)})</td>'
+        elif fmt=="txt": fc += "<td></td>"
         elif fmt=="pr": fc += "<td></td>"
         elif fmt=="pct":
             vs = fdf[k].dropna()
@@ -578,6 +588,32 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
     fd = fwd_ret(wdf, sigs, hs)
     st.markdown(build_fwd(fd, hs), unsafe_allow_html=True)
 
+    # 3b. Régimen bull vs bear
+    if "regime" in fd.columns and len(fd) >= 2:
+        bulls = fd[fd["regime"]=="🐂"]
+        bears = fd[fd["regime"]=="🐻"]
+        if len(bulls) > 0 and len(bears) > 0:
+            st.markdown('<div class="sh">Split por Régimen · Bull vs Bear</div>', unsafe_allow_html=True)
+            st.markdown('<div class="sh-cap">Señales separadas según si el precio estaba por encima (🐂) o por debajo (🐻) de la media de 40 semanas (~200 días) en el momento de la señal.</div>', unsafe_allow_html=True)
+            ret_cols = [f"{h}w" for h in hs]
+            hdr = '<th>Régimen</th><th>N</th>'
+            for h in hs: hdr += f'<th>{HL.get(h,f"{h}S")}</th>'
+            hdr += '<th>Rec Med</th>'
+            body = ""
+            for label, subset in [("🐂 Bull", bulls), ("🐻 Bear", bears)]:
+                row = f'<td style="text-align:left">{label}</td><td>{len(subset)}</td>'
+                for h in hs:
+                    v = subset[f"{h}w"].dropna()
+                    if len(v) > 0:
+                        a = v.mean(); hit = (v>0).mean()
+                        row += f'<td class="{_cc(a)}">{_fp(a)}<br><span class="muted" style="font-size:0.55rem">{hit:.0%}</span></td>'
+                    else:
+                        row += '<td class="muted">—</td>'
+                rv = subset["rec"].dropna() if "rec" in subset.columns else pd.Series()
+                row += f'<td>{rv.median():.0f}s</td>' if len(rv)>0 else '<td class="muted">—</td>'
+                body += f"<tr>{row}</tr>"
+            st.markdown(f'<table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True)
+
     # 4. Bootstrap
     if boot and len(sigs) >= 2:
         st.markdown('<div class="sh">Bootstrap · 10.000 Permutaciones</div>', unsafe_allow_html=True)
@@ -623,6 +659,47 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
         if ca_dfs:
             ca_df, kh = cross_ret(sigs, ca_dfs, hs)
             st.markdown(build_cross(ca_df, ca_dfs, kh), unsafe_allow_html=True)
+
+    # 8. Scanner de parámetros
+    if st_type == "X de últimas Y bajistas" and len(sigs) >= 1:
+        st.markdown('<div class="sh">Scanner de Parámetros</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sh-cap">Grid search: retorno medio a 6M (o el horizonte más largo disponible) para cada combinación de X (mín bajistas) e Y (ventana). Encuentra los parámetros óptimos.</div>', unsafe_allow_html=True)
+        # Reference horizon: 26w (6M) if available, otherwise max
+        ref_h = 26 if 26 in hs else max(hs)
+        ref_label = HL.get(ref_h, f"{ref_h}S")
+        y_range = list(range(max(5, lookback_y-4), min(21, lookback_y+5)))
+        x_range = list(range(max(3, threshold_x-4), min(max(y_range)+1, threshold_x+4)))
+        scan_hdr = f'<th>X \\ Y</th>'
+        for y in y_range: scan_hdr += f'<th>{y}</th>'
+        scan_body = ""
+        for x in x_range:
+            row = f'<td style="text-align:left;font-weight:600">{x}</td>'
+            for y in y_range:
+                if x > y:
+                    row += '<td class="muted">—</td>'; continue
+                _, s_scan = sig_xofy(wdf, x, y, gap_val)
+                if len(s_scan) == 0:
+                    row += '<td class="muted">0</td>'; continue
+                c = wdf["Close"]
+                rets = []
+                for d in s_scan:
+                    idx = c.index.get_loc(d); t = idx + ref_h
+                    if t < len(c): rets.append(c.iloc[t]/c.iloc[idx]-1)
+                if rets:
+                    avg = np.mean(rets); n = len(rets)
+                    a = min(abs(avg)*4, 0.55)
+                    if avg > 0:
+                        bg = f"rgba(52,200,138,{a:.2f})"; clr = "#fff" if a>0.2 else P["pos"]
+                    else:
+                        bg = f"rgba(229,85,98,{a:.2f})"; clr = "#fff" if a>0.2 else P["neg"]
+                    is_current = (x == threshold_x and y == lookback_y)
+                    border = f"border:2px solid {P['gold']};" if is_current else ""
+                    row += f'<td style="background:{bg};color:{clr};text-align:center;{border}">{avg:+.1%}<br><span style="font-size:0.5rem;opacity:0.7">n={n}</span></td>'
+                else:
+                    row += '<td class="muted">0</td>'
+            scan_body += f"<tr>{row}</tr>"
+        st.markdown(f'<div class="sh-cap" style="margin-bottom:0.3rem">Horizonte de referencia: <b>{ref_label}</b> · Celda bordeada en dorado = parámetros actuales</div>', unsafe_allow_html=True)
+        st.markdown(f'<table class="ptable"><thead><tr>{scan_hdr}</tr></thead><tbody>{scan_body}</tbody></table>', unsafe_allow_html=True)
 
     csv = fd.copy(); csv["date"] = csv["date"].dt.strftime("%Y-%m-%d")
     return csv
