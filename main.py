@@ -299,18 +299,57 @@ def sig_consec(df, n, g):
         if last is None or (d-last).days >= g*7: f.append(d); last = d
     return df, f
 
+CRISIS = [
+    ("1953-01","1954-01","Recesión 1953"),
+    ("1957-01","1958-06","Recesión Eisenhower"),
+    ("1962-01","1962-12","Flash Crash Kennedy"),
+    ("1966-01","1966-12","Credit Crunch '66"),
+    ("1969-06","1970-12","Recesión Nixon"),
+    ("1973-01","1975-01","Crisis del Petróleo"),
+    ("1977-01","1978-06","Mercado bajista '77"),
+    ("1980-01","1982-12","Volcker / Recesión"),
+    ("1987-08","1988-01","Black Monday"),
+    ("1990-06","1991-03","Guerra del Golfo"),
+    ("1997-07","1998-11","Crisis Asiática / LTCM"),
+    ("2000-03","2003-03","Burbuja Dot-com"),
+    ("2007-10","2009-06","Crisis Financiera Global"),
+    ("2010-04","2010-08","Flash Crash / Euro"),
+    ("2011-07","2011-12","Deuda US / Euro"),
+    ("2015-06","2016-03","China / Petróleo"),
+    ("2018-01","2018-04","Volmageddon"),
+    ("2018-09","2019-01","Selloff Q4 2018"),
+    ("2020-02","2020-05","COVID-19"),
+    ("2022-01","2022-12","Inflación / Fed"),
+    ("2025-01","2025-06","Aranceles Trump"),
+    ("2025-07","2026-12","Post-aranceles"),
+]
+
+def _get_context(date):
+    """Look up historical context for a signal date."""
+    for start, end, label in CRISIS:
+        s = pd.Timestamp(start); e = pd.Timestamp(end)
+        if s <= date <= e:
+            return label
+    return "—"
+
 def fwd_ret(df, sd, hs):
-    """Forward returns + max loss + max DD + recovery + weeks to bottom + regime."""
+    """Forward returns + max loss + max DD + recovery + weeks to bottom + regime + intensity + context."""
     c = df["Close"]; mh = max(hs); rows = []
     sma = df["sma40"] if "sma40" in df.columns else None
     for d in sd:
         i = c.index.get_loc(d); p = c.iloc[i]
         r = {"date":d, "price":p}
-        # Regime: bull if above 40w SMA, bear if below
+        # Regime
         if sma is not None and pd.notna(sma.iloc[i]):
             r["regime"] = "🐂" if p >= sma.iloc[i] else "🐻"
         else:
             r["regime"] = "—"
+        # Intensity: cumulative return over lookback window (10 weeks)
+        lb_start = max(0, i - 10)
+        r["intensity"] = (p / c.iloc[lb_start] - 1) if lb_start < i else np.nan
+        # Historical context
+        r["context"] = _get_context(d)
+        # Forward returns
         for h in hs:
             t = i+h; r[f"{h}w"] = (c.iloc[t]/p-1) if t < len(c) else np.nan
         e = min(i+mh+1, len(c))
@@ -416,7 +455,7 @@ def _fp(v):
     return f"{v:+.2%}" if v!=0 else "0.00%"
 
 def build_fwd(fdf, hs):
-    cols = [("Fecha","date","dt"),("Rég","regime","txt"),("Precio","price","pr")]
+    cols = [("Fecha","date","dt"),("Contexto","context","txt"),("Rég","regime","txt"),("Caída Acum","intensity","pct"),("Precio","price","pr")]
     for h in hs: cols.append((HL.get(h,f"{h}S"), f"{h}w", "pct"))
     cols += [("Máx Pérdida","mloss","pct"),("Sem→Suelo","w2b","w"),("Máx DD","mdd","pct"),("Rec","rec","w")]
     hdr = "".join(f'<th>{c[0]}</th>' for c in cols)
@@ -602,7 +641,7 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
 
     # 3. Tabla de retornos futuros (con max loss, weeks to bottom, max DD, recovery en footer)
     st.markdown('<div class="sh">Retornos Futuros</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sh-cap">Retorno del precio tras cada señal en los horizontes seleccionados. <b>Sem→Suelo</b>: semanas hasta el mínimo. <b>Rec</b>: semanas hasta recuperar el precio de la señal. El pie muestra la media y el porcentaje de señales con retorno positivo.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sh-cap">Retorno del precio tras cada señal. <b>Contexto</b>: evento histórico. <b>Rég</b>: 🐂 sobre / 🐻 bajo media 40 semanas. <b>Caída Acum</b>: retorno de las 10 semanas previas (intensidad). <b>Sem→Suelo</b>: semanas hasta el mínimo. <b>Rec</b>: semanas hasta recuperar.</div>', unsafe_allow_html=True)
     fd = fwd_ret(wdf, sigs, hs)
     st.markdown(build_fwd(fd, hs), unsafe_allow_html=True)
 
@@ -631,6 +670,33 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
                 row += f'<td>{rv.median():.0f}s</td>' if len(rv)>0 else '<td class="muted">—</td>'
                 body += f"<tr>{row}</tr>"
             st.markdown(f'<table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True)
+
+    # 3c. Split por intensidad
+    if "intensity" in fd.columns and len(fd) >= 4:
+        med_int = fd["intensity"].median()
+        intense = fd[fd["intensity"] <= med_int]  # more negative = more intense
+        mild = fd[fd["intensity"] > med_int]
+        if len(intense) > 0 and len(mild) > 0:
+            st.markdown('<div class="sh">Split por Intensidad</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="sh-cap">Señales partidas por la mediana de caída acumulada ({med_int:+.1%}). <b>Intensa</b>: la venta previa fue más severa. <b>Suave</b>: la caída acumulada fue menor. ¿Se recuperan igual?</div>', unsafe_allow_html=True)
+            hdr2 = '<th>Intensidad</th><th>N</th><th>Caída Med</th>'
+            for h in hs: hdr2 += f'<th>{HL.get(h,f"{h}S")}</th>'
+            hdr2 += '<th>Rec Med</th>'
+            body2 = ""
+            for label, subset in [("🔴 Intensa", intense), ("🟡 Suave", mild)]:
+                im = subset["intensity"].median()
+                row2 = f'<td style="text-align:left">{label}</td><td>{len(subset)}</td><td class="{_cc(im)}">{_fp(im)}</td>'
+                for h in hs:
+                    v = subset[f"{h}w"].dropna()
+                    if len(v) > 0:
+                        a = v.mean(); hit = (v>0).mean()
+                        row2 += f'<td class="{_cc(a)}">{_fp(a)}<br><span class="muted" style="font-size:0.55rem">{hit:.0%}</span></td>'
+                    else:
+                        row2 += '<td class="muted">—</td>'
+                rv = subset["rec"].dropna() if "rec" in subset.columns else pd.Series()
+                row2 += f'<td>{rv.median():.0f}s</td>' if len(rv)>0 else '<td class="muted">—</td>'
+                body2 += f"<tr>{row2}</tr>"
+            st.markdown(f'<table class="ptable"><thead><tr>{hdr2}</tr></thead><tbody>{body2}</tbody></table>', unsafe_allow_html=True)
 
     # 4. Bootstrap
     if boot and len(sigs) >= 2:
