@@ -137,6 +137,11 @@ st.markdown(f"""
         display:flex; align-items:center; gap:0.5rem;
     }}
     .sh::before {{ content:''; width:3px; height:12px; background:{P["gold"]}; border-radius:2px; flex-shrink:0; }}
+    .sh-cap {{
+        font-family:'Sora',sans-serif; font-size:0.74rem; color:{P["t3"]};
+        margin:-0.4rem 0 0.7rem 0; line-height:1.5; padding-left:0.5rem;
+        border-left:2px solid {P["brd"]}; 
+    }}
 
     .ptable {{
         width:100%; border-collapse:separate; border-spacing:0;
@@ -191,30 +196,32 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ═══ CONFIG INLINE ═══
-c1,c2,c3,c4,c5 = st.columns([2,2,1,1,1])
+# ═══ CONFIG ═══
+c1, c2 = st.columns([3, 4])
 with c1:
-    tickers_input = st.text_input("Ticker(s)", "^IXIC", help="Varios: ^IXIC, ^GSPC, SPY")
+    tickers_input = st.text_input("Ticker(s)", "^IXIC", help="Varios separados por coma")
     tickers = [t.strip() for t in tickers_input.split(",") if t.strip()]
 with c2:
-    signal_type = st.selectbox("Señal", ["X de últimas Y bajistas","X consecutivas bajistas"])
-with c3:
-    if signal_type == "X de últimas Y bajistas":
-        threshold_x = st.number_input("Mín (X)",1,52,9,1)
-    else:
-        consecutive_n = st.number_input("Consecutivas",2,52,5,1)
-with c4:
-    if signal_type == "X de últimas Y bajistas":
-        lookback_y = st.number_input("Ventana (Y)",2,52,10,1)
-    else:
-        mag_filter = st.number_input("Magnitud %",0.0,20.0,0.0,0.1)
-with c5:
-    if signal_type == "X de últimas Y bajistas":
-        mag_filter = st.number_input("Magnitud %",0.0,20.0,0.0,0.1,help="0=cualquier caída")
-    gap_val = st.number_input("Gap (sem)",0,52,4,1)
+    sc1, sc2, sc3 = st.columns([3, 1, 1])
+    with sc1:
+        signal_type = st.selectbox("Señal", ["X de últimas Y bajistas","X consecutivas bajistas"], label_visibility="visible")
+    with sc2:
+        if signal_type == "X de últimas Y bajistas":
+            threshold_x = st.number_input("X (mín)", 1, 52, 9, 1)
+        else:
+            consecutive_n = st.number_input("N consec.", 2, 52, 5, 1)
+    with sc3:
+        if signal_type == "X de últimas Y bajistas":
+            lookback_y = st.number_input("Y (ventana)", 2, 52, 10, 1)
+        else:
+            st.markdown("")  # spacer
+
+# Date range slider
+date_range = st.slider("Periodo de análisis", min_value=1950, max_value=2026, value=(1970, 2026),
+                        help="Filtra el histórico para buscar señales solo en este rango")
 
 with st.expander("⚙ Opciones avanzadas"):
-    ac1,ac2 = st.columns(2)
+    ac1, ac2, ac3 = st.columns(3)
     with ac1:
         DEF_H = [1,2,3,4,8,13,26,39,52]
         sel_h = st.multiselect("Horizontes", DEF_H, DEF_H,
@@ -222,7 +229,10 @@ with st.expander("⚙ Opciones avanzadas"):
         if not sel_h: st.error("Selecciona ≥1"); st.stop()
         sel_h = sorted(sel_h)
     with ac2:
-        s_boot  = st.checkbox("Bootstrap (10K permutaciones)", True)
+        mag_filter = st.number_input("Magnitud mín %", 0.0, 20.0, 0.0, 0.1, help="0 = cualquier caída")
+        gap_val = st.number_input("Gap entre señales (sem)", 0, 52, 4, 1)
+    with ac3:
+        s_boot  = st.checkbox("Bootstrap (10K)", True)
         s_cross = st.checkbox("Cross-Asset", True)
         s_uw    = st.checkbox("Underwater", True)
         cross_tickers_input = ""
@@ -452,18 +462,30 @@ def ch_rolling(df, thr):
     fig.update_layout(**_L(height=220, showlegend=False, yaxis=dict(title="Sem. bajistas")))
     return fig
 
-def ch_heat(fdf, hs):
-    rc = [f"{h}w" for h in hs]; hm = fdf[rc].copy()
-    hm.index = [d.strftime("%Y-%m-%d") for d in fdf["date"]]
-    fig = go.Figure(data=go.Heatmap(
-        z=hm.values*100, x=[HL.get(h,f"{h}S") for h in hs], y=hm.index,
-        colorscale=[[0,P["neg"]],[0.5,P["s1"]],[1,P["pos"]]],zmid=0,
-        text=[[f"{v:.1f}%" if not np.isnan(v) else "" for v in row] for row in hm.values*100],
-        texttemplate="%{text}",textfont=dict(size=10,family="IBM Plex Mono"),
-        colorbar=dict(title="Ret%",ticksuffix="%",tickfont=dict(size=8),len=0.6),
-    ))
-    fig.update_layout(**_L(height=max(240,36*len(hm)), yaxis=dict(autorange="reversed")))
-    return fig
+def build_heat(fdf, hs):
+    """Heatmap as HTML table with per-cell background color."""
+    labels = [HL.get(h,f"{h}S") for h in hs]
+    hdr = '<th>Señal</th>' + ''.join(f'<th>{lb}</th>' for lb in labels)
+    body = ""
+    for _, row in fdf.iterrows():
+        date_str = row["date"].strftime("%Y-%m-%d") if pd.notna(row["date"]) else "—"
+        cells = f'<td style="text-align:left">{date_str}</td>'
+        for h in hs:
+            v = row.get(f"{h}w", np.nan)
+            if pd.isna(v):
+                cells += '<td class="muted">—</td>'
+            else:
+                # Continuous color intensity
+                a = min(abs(v) * 4, 0.55)
+                if v > 0:
+                    bg = f"rgba(52,200,138,{a:.2f})"
+                    clr = "#fff" if a > 0.2 else P["pos"]
+                else:
+                    bg = f"rgba(229,85,98,{a:.2f})"
+                    clr = "#fff" if a > 0.2 else P["neg"]
+                cells += f'<td style="background:{bg};color:{clr};text-align:center">{v:+.1%}</td>'
+        body += f"<tr>{cells}</tr>\n"
+    return f'<table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table>'
 
 def ch_boot(bd, ra, pct, hlabel):
     dist = np.array(bd[hlabel]); dist = dist[~np.isnan(dist)]; real = ra[hlabel]; pc = pct[hlabel]
@@ -478,15 +500,31 @@ def ch_boot(bd, ra, pct, hlabel):
 
 def ch_uw(uw_curves):
     fig = go.Figure(); max_len = 0
+    # Individual signals as filled areas
     for lb, uw in uw_curves.items():
         u = uw*100; max_len = max(max_len, len(u))
-        fig.add_trace(go.Scatter(x=list(range(len(u))),y=u,mode="lines",name=lb,
-                                 line=dict(width=1.2,color=P["neg"]),opacity=0.35))
+        fig.add_trace(go.Scatter(
+            x=list(range(len(u))), y=u, mode="lines", name=lb,
+            line=dict(width=0.8, color=P["neg"]),
+            fill="tozeroy", fillcolor="rgba(229,85,98,0.08)",
+            opacity=0.5,
+        ))
+    # Average as filled area (stronger)
     avg = [np.mean([uw_curves[k][i]*100 for k in uw_curves if i<len(uw_curves[k])]) for i in range(max_len)]
     med = [np.median([uw_curves[k][i]*100 for k in uw_curves if i<len(uw_curves[k])]) for i in range(max_len)]
-    fig.add_trace(go.Scatter(x=list(range(len(avg))),y=avg,mode="lines",name="Media",line=dict(width=3,color=P["gold"])))
-    fig.add_trace(go.Scatter(x=list(range(len(med))),y=med,mode="lines",name="Mediana",line=dict(width=2.5,color=P["cyan"],dash="dot")))
-    fig.add_hline(y=0,line_dash="dash",line_color=P["brd2"],line_width=1)
+    fig.add_trace(go.Scatter(
+        x=list(range(len(avg))), y=avg, mode="lines", name="Media",
+        line=dict(width=2.5, color=P["gold"]),
+        fill="tozeroy", fillcolor="rgba(212,168,67,0.12)",
+    ))
+    fig.add_trace(go.Scatter(
+        x=list(range(len(med))), y=med, mode="lines", name="Mediana",
+        line=dict(width=2, color=P["cyan"], dash="dot"),
+    ))
+    # Water level
+    fig.add_hline(y=0, line_color=P["blue"], line_width=1.5, annotation_text="Nivel de señal",
+                  annotation_font=dict(color=P["t3"], size=9, family="IBM Plex Mono"),
+                  annotation_position="top left")
     fig.update_layout(**_L(height=350, xaxis=dict(title="Semanas →"), yaxis=dict(title="Drawdown (%)")))
     return fig
 
@@ -525,21 +563,25 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
 
     # 1. Precio con señales
     st.markdown('<div class="sh">Precio · Señales</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sh-cap">Precio semanal en escala logarítmica. Los diamantes rojos marcan cada fecha en la que se activó la señal.</div>', unsafe_allow_html=True)
     st.plotly_chart(ch_price(wdf, sigs), use_container_width=True)
 
     # 2. Contador (solo X de Y)
     if st_type == "X de últimas Y bajistas":
         st.markdown(f'<div class="sh">Semanas Bajistas · Últimas {lookback_y}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sh-cap">Número de semanas con cierre negativo dentro de las últimas {lookback_y}. Las barras doradas superan el umbral de {threshold_x}.</div>', unsafe_allow_html=True)
         st.plotly_chart(ch_rolling(wdf, threshold_x), use_container_width=True)
 
     # 3. Tabla de retornos futuros (con max loss, weeks to bottom, max DD, recovery en footer)
     st.markdown('<div class="sh">Retornos Futuros</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sh-cap">Retorno del precio tras cada señal en los horizontes seleccionados. <b>Sem→Suelo</b>: semanas hasta el mínimo. <b>Rec</b>: semanas hasta recuperar el precio de la señal. El pie muestra la media y el porcentaje de señales con retorno positivo.</div>', unsafe_allow_html=True)
     fd = fwd_ret(wdf, sigs, hs)
     st.markdown(build_fwd(fd, hs), unsafe_allow_html=True)
 
     # 4. Bootstrap
     if boot and len(sigs) >= 2:
         st.markdown('<div class="sh">Bootstrap · 10.000 Permutaciones</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sh-cap">¿Son los retornos de la señal distintos del azar? Se eligen al azar el mismo número de fechas 10.000 veces y se compara. Un percentil &gt;95 o &lt;5 indica que la señal es estadísticamente inusual.</div>', unsafe_allow_html=True)
         with st.spinner("Bootstrap..."):
             ra, bd, pct = bootstrap_test(wdf, sigs, hs, 10000)
         if bd:
@@ -563,16 +605,19 @@ def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
     # 5. Heatmap
     if len(sigs) > 1:
         st.markdown('<div class="sh">Mapa de Calor</div>', unsafe_allow_html=True)
-        st.plotly_chart(ch_heat(fd, hs), use_container_width=True)
+        st.markdown('<div class="sh-cap">Cada fila es una señal histórica, cada columna un horizonte. Verde = retorno positivo, rojo = negativo. Intensidad proporcional a la magnitud.</div>', unsafe_allow_html=True)
+        st.markdown(build_heat(fd, hs), unsafe_allow_html=True)
 
     # 6. Underwater
     if uw and len(sigs) > 1:
         st.markdown('<div class="sh">Curvas Underwater</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sh-cap">Máximo drawdown acumulado desde el precio de la señal. Muestra cuánto cae y cuánto dura el dolor antes de recuperar. La línea dorada es la media, la cyan la mediana.</div>', unsafe_allow_html=True)
         st.plotly_chart(ch_uw(underwater(wdf, sigs, max(hs))), use_container_width=True)
 
     # 7. Cross-asset
     if cross and cross_in:
         st.markdown('<div class="sh">Cross-Asset</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sh-cap">Retornos de otros activos (bonos, oro, VIX, etc.) en las mismas fechas de señal. Permite ver correlaciones y oportunidades de cobertura o rotación.</div>', unsafe_allow_html=True)
         with st.spinner("Cross-asset..."):
             ca_dfs = fetch_cross(cross_in)
         if ca_dfs:
@@ -594,6 +639,9 @@ if run:
         with st.spinner(f"Cargando {tk}..."):
             w = fetch(tk)
         if w.empty: st.error(f"Sin datos para '{tk}'."); continue
+        # Apply date range filter
+        w = w[(w.index.year >= date_range[0]) & (w.index.year <= date_range[1])]
+        if w.empty: st.error(f"Sin datos para '{tk}' en el rango {date_range[0]}–{date_range[1]}."); continue
         w = prep(w, mag_filter)
         if signal_type == "X de últimas Y bajistas":
             w, s = sig_xofy(w, threshold_x, lookback_y, gap_val)
@@ -613,6 +661,7 @@ if run:
     # Multi comparison
     if multi and len(aw) > 1:
         st.markdown('<div class="sh">Comparación Multi-Ticker</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sh-cap">Resumen de la misma señal aplicada a cada ticker: número de ocurrencias, rareza, retorno medio por horizonte y porcentaje de acierto.</div>', unsafe_allow_html=True)
         hdr = "<th>Ticker</th><th>N</th><th>Rareza</th>"
         for h in sel_h: hdr += f"<th>{HL.get(h,f'{h}S')}</th><th>Hit%</th>"
         body = ""
