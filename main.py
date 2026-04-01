@@ -12,7 +12,7 @@ P = {
     "bg":"#08090C","bg2":"#0C0E12","s1":"#111419","s2":"#161A21",
     "brd":"#232833","brd2":"#2E3441",
     "text":"#E4E8EF","t2":"#9BA3B5","t3":"#5C6478","t4":"#3A4050",
-    "gold":"#D4A843","gold2":"#A88430",
+    "gold":"#D4A843","gold2":"#A88430","gold3":"#6B5420",
     "pos":"#34C88A","neg":"#E55562","blue":"#5B9CF6","cyan":"#4CD4C0",
     "chart_bar":"#3D5A80",
 }
@@ -81,41 +81,36 @@ st.markdown(f"""
     details {{ border:1px solid {P["brd"]} !important; border-radius:12px !important; background:{P["s1"]} !important; }}
 
     .hero {{
-        position:relative; padding:2rem 2.5rem 1.6rem; border-radius:20px; margin-bottom:1.2rem; overflow:hidden;
-        background:linear-gradient(160deg,{P["s1"]} 0%,{P["bg2"]} 50%,#100D14 100%);
-        border:1px solid {P["brd"]}; animation:hi 0.8s ease-out;
-    }}
-    @keyframes hi {{ from{{opacity:0;transform:translateY(12px)}} to{{opacity:1;transform:translateY(0)}} }}
-    .hero::before {{
-        content:''; position:absolute; top:-40%; right:-15%; width:600px; height:600px;
-        background:radial-gradient(circle,rgba(212,168,67,0.04) 0%,transparent 55%); pointer-events:none;
+        position:relative; padding:1.4rem 2.2rem 1.2rem; border-radius:16px; margin-bottom:1rem; overflow:hidden;
+        background:linear-gradient(160deg,{P["s1"]} 0%,{P["bg2"]} 100%);
+        border:1px solid {P["brd"]};
     }}
     .hero-pip {{
-        display:inline-flex; align-items:center; gap:0.45rem;
-        font-family:'IBM Plex Mono',monospace; font-size:0.58rem; font-weight:500;
+        display:inline-flex; align-items:center; gap:0.4rem;
+        font-family:'IBM Plex Mono',monospace; font-size:0.52rem; font-weight:500;
         letter-spacing:0.2em; text-transform:uppercase; color:{P["gold"]};
         background:rgba(212,168,67,0.08); border:1px solid rgba(212,168,67,0.18);
-        padding:0.3rem 0.9rem; border-radius:100px; margin-bottom:0.8rem;
+        padding:0.2rem 0.7rem; border-radius:100px; margin-bottom:0.5rem;
     }}
-    .hero-pip::before {{ content:'◆'; font-size:0.5rem; }}
+    .hero-pip::before {{ content:'◆'; font-size:0.45rem; }}
     .hero h1 {{
-        font-family:'Sora',sans-serif !important; font-size:1.8rem !important; font-weight:800 !important;
-        margin:0.5rem 0 0.4rem !important;
+        font-family:'Sora',sans-serif !important; font-size:1.5rem !important; font-weight:800 !important;
+        margin:0.3rem 0 0.2rem !important;
         background:linear-gradient(135deg,#fff 20%,{P["gold"]} 90%);
-        -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.12;
+        -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.15;
     }}
-    .hero-sub {{ color:{P["t2"]}; font-size:0.82rem; line-height:1.6; max-width:680px; }}
+    .hero-sub {{ color:{P["t3"]}; font-size:0.76rem; line-height:1.5; }}
 
-    .cards {{ display:flex; gap:0.55rem; margin:0.6rem 0 1rem; flex-wrap:wrap; }}
+    .cards {{ display:flex; gap:0.5rem; margin:0.5rem 0 0.8rem; flex-wrap:wrap; }}
     .sc {{
         flex:1; min-width:110px; background:linear-gradient(145deg,{P["s1"]} 0%,{P["s2"]} 100%);
-        border:1px solid {P["brd"]}; border-radius:14px; padding:0.9rem 1rem; text-align:center;
-        transition:transform 0.3s ease;
+        border:1px solid {P["brd"]}; border-radius:12px; padding:0.8rem 0.9rem; text-align:center;
+        transition:all 0.3s ease;
     }}
-    .sc:hover {{ transform:translateY(-2px); }}
-    .sc-l {{ font-family:'IBM Plex Mono',monospace; font-size:0.52rem; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:{P["t4"]}; margin-bottom:0.3rem; }}
-    .sc-v {{ font-family:'IBM Plex Mono',monospace; font-size:1.25rem; font-weight:600; color:{P["text"]}; }}
-    .sc-v.gd {{ color:{P["gold"]}; }} .sc-v.sm {{ font-size:0.9rem; }}
+    .sc:hover {{ transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,0,0,0.3); border-color:{P["brd2"]}; }}
+    .sc-l {{ font-family:'IBM Plex Mono',monospace; font-size:0.5rem; font-weight:500; text-transform:uppercase; letter-spacing:0.14em; color:{P["t4"]}; margin-bottom:0.25rem; }}
+    .sc-v {{ font-family:'IBM Plex Mono',monospace; font-size:1.2rem; font-weight:600; color:{P["text"]}; font-variant-numeric:tabular-nums; }}
+    .sc-v.gd {{ color:{P["gold"]}; }} .sc-v.sm {{ font-size:0.88rem; }}
     .sc-v.pos {{ color:{P["pos"]}; }} .sc-v.neg {{ color:{P["neg"]}; }}
 
     .stbar {{
@@ -146,81 +141,104 @@ st.markdown(f"""
     .ptable {{
         width:100%; border-collapse:separate; border-spacing:0;
         font-family:'IBM Plex Mono',monospace; font-size:0.76rem;
-        background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px; overflow:hidden; margin:0.4rem 0 1rem;
+        font-variant-numeric:tabular-nums;
+        background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px; overflow:hidden; margin:0.4rem 0 0.8rem;
     }}
     .ptable thead th {{
-        padding:0.6rem 0.65rem; text-align:right; font-size:0.56rem; font-weight:600;
+        padding:0.55rem 0.6rem; text-align:right; font-size:0.54rem; font-weight:600;
         text-transform:uppercase; letter-spacing:0.1em; color:{P["t4"]};
         background:{P["s2"]}; border-bottom:1px solid {P["brd"]}; position:sticky; top:0; z-index:2;
     }}
     .ptable thead th:first-child {{ text-align:left; }}
     .ptable tbody td {{
-        padding:0.45rem 0.65rem; text-align:right; color:{P["t2"]};
-        border-bottom:1px solid rgba(35,40,51,0.3); transition:background 0.15s ease; white-space:nowrap;
+        padding:0.42rem 0.6rem; text-align:right; color:{P["t2"]};
+        border-bottom:1px solid rgba(35,40,51,0.25); transition:background 0.15s ease; white-space:nowrap;
     }}
     .ptable tbody td:first-child {{ text-align:left; color:{P["text"]}; font-weight:500; }}
     .ptable tbody tr:last-child td {{ border-bottom:none; }}
-    .ptable tbody tr:hover td {{ background:rgba(212,168,67,0.03); }}
+    .ptable tbody tr:hover td {{ background:rgba(212,168,67,0.04); }}
     .ptable .pos {{ color:{P["pos"]}; }} .ptable .neg {{ color:{P["neg"]}; }}
-    .ptable .c-pos {{ background:rgba(52,200,138,0.12); color:{P["pos"]}; }}
-    .ptable .c-neg {{ background:rgba(229,85,98,0.12); color:{P["neg"]}; }}
-    .ptable .c-pos-s {{ background:rgba(52,200,138,0.22); color:#fff; }}
-    .ptable .c-neg-s {{ background:rgba(229,85,98,0.22); color:#fff; }}
-    .ptable .c-pos-h {{ background:rgba(52,200,138,0.35); color:#fff; font-weight:500; }}
-    .ptable .c-neg-h {{ background:rgba(229,85,98,0.35); color:#fff; font-weight:500; }}
+    .ptable .c-pos {{ background:rgba(52,200,138,0.10); color:{P["pos"]}; }}
+    .ptable .c-neg {{ background:rgba(229,85,98,0.10); color:{P["neg"]}; }}
+    .ptable .c-pos-s {{ background:rgba(52,200,138,0.20); color:#fff; }}
+    .ptable .c-neg-s {{ background:rgba(229,85,98,0.20); color:#fff; }}
+    .ptable .c-pos-h {{ background:rgba(52,200,138,0.32); color:#fff; font-weight:500; }}
+    .ptable .c-neg-h {{ background:rgba(229,85,98,0.32); color:#fff; font-weight:500; }}
     .ptable .gold {{ color:{P["gold"]}; }} .ptable .muted {{ color:{P["t4"]}; }}
     .ptable .highlight {{ background:rgba(212,168,67,0.08); }}
     .ptable tfoot td {{
-        padding:0.55rem 0.65rem; text-align:right; font-weight:600; color:{P["text"]};
-        border-top:1px solid {P["brd"]}; background:{P["s2"]};
+        padding:0.5rem 0.6rem; text-align:right; font-weight:600; color:{P["text"]};
+        border-top:2px solid {P["gold3"]}; background:linear-gradient(90deg,rgba(212,168,67,0.04) 0%,{P["s2"]} 20%);
     }}
-    .ptable tfoot td:first-child {{ text-align:left; }}
+    .ptable tfoot td:first-child {{ text-align:left; color:{P["gold"]}; }}
     .tbl-wrap {{ max-height:520px; overflow:auto; border-radius:12px; border:1px solid {P["brd"]}; margin:0.4rem 0 1rem; }}
     .tbl-wrap .ptable {{ border:none; border-radius:0; margin:0; }}
 
     .boot-box {{
         background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px;
-        padding:0.9rem 1.2rem; margin:0.4rem 0; font-family:'IBM Plex Mono',monospace;
+        padding:0.85rem 1.1rem; margin:0.4rem 0; font-family:'IBM Plex Mono',monospace;
+        transition:border-color 0.3s ease;
     }}
-    .boot-box .bb-row {{ display:flex; justify-content:space-between; padding:0.25rem 0; font-size:0.76rem; }}
-    .boot-box .bb-label {{ color:{P["t3"]}; }} .boot-box .bb-val {{ color:{P["text"]}; font-weight:500; }}
+    .boot-box:has(.sig) {{ border-color:{P["gold3"]}; }}
+    .boot-box .bb-row {{ display:flex; justify-content:space-between; padding:0.2rem 0; font-size:0.74rem; }}
+    .boot-box .bb-label {{ color:{P["t3"]}; }} .boot-box .bb-val {{ color:{P["text"]}; font-weight:500; font-variant-numeric:tabular-nums; }}
     .boot-box .bb-val.sig {{ color:{P["gold"]}; font-weight:600; }}
+
+    /* ── Streamlit input overrides ── */
+    .stTextInput > div > div > input,
+    .stNumberInput > div > div > input,
+    .stSelectbox > div > div {{ font-family:'IBM Plex Mono',monospace !important; }}
+    div[data-baseweb="select"] {{ font-family:'IBM Plex Mono',monospace !important; }}
+    .stSlider {{ font-family:'IBM Plex Mono',monospace !important; }}
+
+    /* ── Premium separator ── */
+    .main hr {{
+        border:none; height:1px; margin:1.2rem 0;
+        background:linear-gradient(90deg,transparent 0%,{P["brd"]} 20%,{P["brd"]} 80%,transparent 100%);
+    }}
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(f"""
 <div class="hero">
     <div class="hero-pip">Análisis Cuantitativo de Señales</div>
     <h1>Analizador de Patrones de Venta Semanal</h1>
-    <p class="hero-sub">Clústeres extremos de venta · Retornos futuros · Validación bootstrap · Cross-asset · Underwater</p>
+    <p class="hero-sub">Busca momentos históricos en los que un activo tuvo muchas semanas consecutivas de caída,
+    y analiza qué pasó después: ¿se recuperó? ¿Cuánto tardó? ¿Es una oportunidad de compra o una trampa?</p>
 </div>
 """, unsafe_allow_html=True)
 
 # ═══ CONFIG ═══
+st.markdown(f'<div class="sh-cap" style="margin:0 0 0.6rem 0"><b>① Elige un activo y define la señal de venta extrema que quieres buscar.</b> Ejemplo: "9 de últimas 10 bajistas" significa que al menos 9 de las últimas 10 semanas cerraron en negativo.</div>', unsafe_allow_html=True)
+
 c1, c2 = st.columns([3, 4])
 with c1:
-    tickers_input = st.text_input("Ticker(s)", "^IXIC", help="Varios separados por coma")
+    tickers_input = st.text_input("Ticker(s)", "^IXIC",
+                                   help="^IXIC = NASDAQ · ^GSPC = S&P 500 · SPY, QQQ, AAPL... Puedes poner varios separados por coma para comparar")
     tickers = [t.strip() for t in tickers_input.split(",") if t.strip()]
 with c2:
     sc1, sc2, sc3 = st.columns([3, 1, 1])
     with sc1:
-        signal_type = st.selectbox("Señal", ["X de últimas Y bajistas","X consecutivas bajistas"], label_visibility="visible")
+        signal_type = st.selectbox("Señal", ["X de últimas Y bajistas","X consecutivas bajistas"],
+                                    help="'X de últimas Y': al menos X semanas negativas dentro de las últimas Y (permite alguna semana positiva). 'X consecutivas': X semanas seguidas sin interrupción")
     with sc2:
         if signal_type == "X de últimas Y bajistas":
-            threshold_x = st.number_input("X (mín)", 1, 52, 9, 1)
+            threshold_x = st.number_input("X (mín)", 1, 52, 9, 1, help="Mínimo de semanas bajistas requeridas para que se active la señal")
         else:
-            consecutive_n = st.number_input("N consec.", 2, 52, 5, 1)
+            consecutive_n = st.number_input("N consec.", 2, 52, 5, 1, help="Número de semanas consecutivas bajistas requeridas")
     with sc3:
         if signal_type == "X de últimas Y bajistas":
-            lookback_y = st.number_input("Y (ventana)", 2, 52, 10, 1)
+            lookback_y = st.number_input("Y (ventana)", 2, 52, 10, 1, help="Ventana de semanas sobre la que se cuentan las bajistas")
         else:
-            st.markdown("")  # spacer
+            st.markdown("")
 
 # Date range slider
+st.markdown(f'<div class="sh-cap" style="margin:0.8rem 0 0.2rem 0"><b>② Periodo:</b> arrastra para limitar el análisis a un rango de años concreto.</div>', unsafe_allow_html=True)
 date_range = st.slider("Periodo de análisis", min_value=1950, max_value=2026, value=(1970, 2026),
-                        help="Filtra el histórico para buscar señales solo en este rango")
+                        label_visibility="collapsed")
 
 with st.expander("⚙ Opciones avanzadas"):
+    st.markdown(f'<div class="sh-cap" style="margin:0 0 0.6rem 0"><b>Horizontes:</b> rango de plazos a analizar tras la señal (de 1 semana a 1 año). <b>Magnitud:</b> caída mínima semanal para contar como bajista (0% = cualquier caída, 1% = solo semanas con caída ≥1%). <b>Gap:</b> separación mínima entre señales para no contar la misma corrección dos veces.</div>', unsafe_allow_html=True)
     ac1, ac2, ac3 = st.columns(3)
     with ac1:
         DEF_H = [1,2,3,4,8,13,26,39,52]
@@ -231,15 +249,15 @@ with st.expander("⚙ Opciones avanzadas"):
         i_end = H_LABELS.index(h_range[1])
         sel_h = DEF_H[i_start:i_end+1]
     with ac2:
-        mag_filter = st.number_input("Magnitud mín %", 0.0, 20.0, 0.0, 0.1, help="0 = cualquier caída")
-        gap_val = st.number_input("Gap entre señales (sem)", 0, 52, 4, 1)
+        mag_filter = st.number_input("Magnitud mín %", 0.0, 20.0, 0.0, 0.1, help="0 = cualquier semana negativa cuenta. 0.5 = solo semanas con caída ≥0.5%. Útil para filtrar caídas triviales de -0.01%")
+        gap_val = st.number_input("Gap entre señales (sem)", 0, 52, 4, 1, help="Si una corrección genera varias señales seguidas, el gap las agrupa en una sola. 4 semanas = solo cuenta la primera señal de cada episodio")
     with ac3:
-        s_boot  = st.checkbox("Bootstrap (10K)", True)
-        s_cross = st.checkbox("Cross-Asset", True)
-        s_uw    = st.checkbox("Underwater", True)
+        s_boot  = st.checkbox("Bootstrap (10K)", True, help="Test de permutaciones: ¿los retornos de la señal son mejores que el azar?")
+        s_cross = st.checkbox("Cross-Asset", True, help="Qué hacen bonos, oro y VIX cuando se activa la señal")
+        s_uw    = st.checkbox("Underwater", True, help="Gráfico de drawdown: cuánto cae y cuánto tarda en recuperar")
         cross_tickers_input = ""
         if s_cross:
-            cross_tickers_input = st.text_input("Tickers cross", "^VIX, TLT, GLD, SPY")
+            cross_tickers_input = st.text_input("Tickers cross", "^VIX, TLT, GLD, SPY", help="Activos a comparar en las fechas de señal")
 
 if signal_type == "X de últimas Y bajistas" and threshold_x > lookback_y:
     st.error("X no puede ser mayor que Y"); st.stop()
