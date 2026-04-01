@@ -9,7 +9,7 @@ import copy
 st.set_page_config(page_title="Análisis de Patrones de Venta", page_icon="◆", layout="wide")
 
 P = {
-    "bg":"#08090C","bg2":"#0C0E12","s1":"#111419","s2":"#161A21","s3":"#1C2029",
+    "bg":"#08090C","bg2":"#0C0E12","s1":"#111419","s2":"#161A21",
     "brd":"#232833","brd2":"#2E3441",
     "text":"#E4E8EF","t2":"#9BA3B5","t3":"#5C6478","t4":"#3A4050",
     "gold":"#D4A843","gold2":"#A88430",
@@ -81,7 +81,7 @@ st.markdown(f"""
     details {{ border:1px solid {P["brd"]} !important; border-radius:12px !important; background:{P["s1"]} !important; }}
 
     .hero {{
-        position:relative; padding:2rem 2.5rem 1.8rem; border-radius:20px; margin-bottom:1.2rem; overflow:hidden;
+        position:relative; padding:2rem 2.5rem 1.6rem; border-radius:20px; margin-bottom:1.2rem; overflow:hidden;
         background:linear-gradient(160deg,{P["s1"]} 0%,{P["bg2"]} 50%,#100D14 100%);
         border:1px solid {P["brd"]}; animation:hi 0.8s ease-out;
     }}
@@ -106,42 +106,34 @@ st.markdown(f"""
     }}
     .hero-sub {{ color:{P["t2"]}; font-size:0.82rem; line-height:1.6; max-width:680px; }}
 
-    .cfg-box {{
-        background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:14px;
-        padding:1.2rem 1.5rem; margin-bottom:1rem;
-    }}
-    .cfg-label {{
-        font-family:'IBM Plex Mono',monospace; font-size:0.55rem; font-weight:600;
-        text-transform:uppercase; letter-spacing:0.18em; color:{P["gold2"]}; margin-bottom:0.4rem;
-    }}
-
     .cards {{ display:flex; gap:0.55rem; margin:0.6rem 0 1rem; flex-wrap:wrap; }}
     .sc {{
-        flex:1; min-width:120px; background:linear-gradient(145deg,{P["s1"]} 0%,{P["s2"]} 100%);
-        border:1px solid {P["brd"]}; border-radius:14px; padding:1rem 1.1rem; text-align:center;
-        transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+        flex:1; min-width:110px; background:linear-gradient(145deg,{P["s1"]} 0%,{P["s2"]} 100%);
+        border:1px solid {P["brd"]}; border-radius:14px; padding:0.9rem 1rem; text-align:center;
+        transition:transform 0.3s ease;
     }}
     .sc:hover {{ transform:translateY(-2px); }}
-    .sc-l {{ font-family:'IBM Plex Mono',monospace; font-size:0.55rem; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:{P["t4"]}; margin-bottom:0.35rem; }}
-    .sc-v {{ font-family:'IBM Plex Mono',monospace; font-size:1.3rem; font-weight:600; color:{P["text"]}; }}
-    .sc-v.gd {{ color:{P["gold"]}; }} .sc-v.sm {{ font-size:0.95rem; }}
+    .sc-l {{ font-family:'IBM Plex Mono',monospace; font-size:0.52rem; font-weight:500; text-transform:uppercase; letter-spacing:0.16em; color:{P["t4"]}; margin-bottom:0.3rem; }}
+    .sc-v {{ font-family:'IBM Plex Mono',monospace; font-size:1.25rem; font-weight:600; color:{P["text"]}; }}
+    .sc-v.gd {{ color:{P["gold"]}; }} .sc-v.sm {{ font-size:0.9rem; }}
+    .sc-v.pos {{ color:{P["pos"]}; }} .sc-v.neg {{ color:{P["neg"]}; }}
 
     .stbar {{
         background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px;
-        padding:0.75rem 1.2rem; margin:0.5rem 0 1rem; display:flex; align-items:center; gap:0.75rem;
-        font-family:'IBM Plex Mono',monospace; font-size:0.78rem;
+        padding:0.7rem 1.2rem; margin:0.5rem 0 1rem; display:flex; align-items:center; gap:0.75rem;
+        font-family:'IBM Plex Mono',monospace; font-size:0.76rem;
     }}
     .dot {{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }}
     .dot.on {{ background:{P["neg"]}; box-shadow:0 0 10px rgba(229,85,98,0.5); animation:blink 2s ease-in-out infinite; }}
     .dot.off {{ background:{P["pos"]}; box-shadow:0 0 6px rgba(52,200,138,0.3); }}
     @keyframes blink {{ 0%,100%{{opacity:1}} 50%{{opacity:0.35}} }}
     .stbar-t {{ color:{P["t2"]}; }} .stbar-t b {{ color:{P["text"]}; }}
-    .stbar-t .on-lbl {{ color:{P["neg"]}; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; font-size:0.7rem; }}
+    .stbar-t .on-lbl {{ color:{P["neg"]}; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; font-size:0.68rem; }}
 
     .sh {{
         font-family:'IBM Plex Mono',monospace; font-size:0.58rem; font-weight:600;
         text-transform:uppercase; letter-spacing:0.2em; color:{P["gold2"]};
-        margin:2.2rem 0 0.9rem; padding-bottom:0.6rem; border-bottom:1px solid {P["brd"]};
+        margin:2rem 0 0.8rem; padding-bottom:0.5rem; border-bottom:1px solid {P["brd"]};
         display:flex; align-items:center; gap:0.5rem;
     }}
     .sh::before {{ content:''; width:3px; height:12px; background:{P["gold"]}; border-radius:2px; flex-shrink:0; }}
@@ -152,14 +144,14 @@ st.markdown(f"""
         background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px; overflow:hidden; margin:0.4rem 0 1rem;
     }}
     .ptable thead th {{
-        padding:0.65rem 0.7rem; text-align:right; font-size:0.58rem; font-weight:600;
-        text-transform:uppercase; letter-spacing:0.12em; color:{P["t4"]};
+        padding:0.6rem 0.65rem; text-align:right; font-size:0.56rem; font-weight:600;
+        text-transform:uppercase; letter-spacing:0.1em; color:{P["t4"]};
         background:{P["s2"]}; border-bottom:1px solid {P["brd"]}; position:sticky; top:0; z-index:2;
     }}
     .ptable thead th:first-child {{ text-align:left; }}
     .ptable tbody td {{
-        padding:0.5rem 0.7rem; text-align:right; color:{P["t2"]};
-        border-bottom:1px solid rgba(35,40,51,0.35); transition:background 0.15s ease; white-space:nowrap;
+        padding:0.45rem 0.65rem; text-align:right; color:{P["t2"]};
+        border-bottom:1px solid rgba(35,40,51,0.3); transition:background 0.15s ease; white-space:nowrap;
     }}
     .ptable tbody td:first-child {{ text-align:left; color:{P["text"]}; font-weight:500; }}
     .ptable tbody tr:last-child td {{ border-bottom:none; }}
@@ -174,7 +166,7 @@ st.markdown(f"""
     .ptable .gold {{ color:{P["gold"]}; }} .ptable .muted {{ color:{P["t4"]}; }}
     .ptable .highlight {{ background:rgba(212,168,67,0.08); }}
     .ptable tfoot td {{
-        padding:0.6rem 0.7rem; text-align:right; font-weight:600; color:{P["text"]};
+        padding:0.55rem 0.65rem; text-align:right; font-weight:600; color:{P["text"]};
         border-top:1px solid {P["brd"]}; background:{P["s2"]};
     }}
     .ptable tfoot td:first-child {{ text-align:left; }}
@@ -183,50 +175,46 @@ st.markdown(f"""
 
     .boot-box {{
         background:{P["s1"]}; border:1px solid {P["brd"]}; border-radius:12px;
-        padding:1rem 1.3rem; margin:0.5rem 0 1rem; font-family:'IBM Plex Mono',monospace;
+        padding:0.9rem 1.2rem; margin:0.4rem 0; font-family:'IBM Plex Mono',monospace;
     }}
-    .boot-box .bb-row {{ display:flex; justify-content:space-between; padding:0.3rem 0; font-size:0.78rem; }}
+    .boot-box .bb-row {{ display:flex; justify-content:space-between; padding:0.25rem 0; font-size:0.76rem; }}
     .boot-box .bb-label {{ color:{P["t3"]}; }} .boot-box .bb-val {{ color:{P["text"]}; font-weight:500; }}
     .boot-box .bb-val.sig {{ color:{P["gold"]}; font-weight:600; }}
 </style>
 """, unsafe_allow_html=True)
 
-# ═══ HERO ═══
 st.markdown("""
 <div class="hero">
     <div class="hero-pip">Análisis Cuantitativo de Señales</div>
     <h1>Analizador de Patrones de Venta Semanal</h1>
-    <p class="hero-sub">Clústeres extremos de venta · Retornos futuros · Bootstrap · Cross-asset · Underwater</p>
+    <p class="hero-sub">Clústeres extremos de venta · Retornos futuros · Validación bootstrap · Cross-asset · Underwater</p>
 </div>
 """, unsafe_allow_html=True)
 
-# ═══════════════════════════════════════════════
-# CONFIGURACIÓN INLINE (sin sidebar)
-# ═══════════════════════════════════════════════
-
-c1, c2, c3, c4, c5 = st.columns([2, 2, 1, 1, 1])
+# ═══ CONFIG INLINE ═══
+c1,c2,c3,c4,c5 = st.columns([2,2,1,1,1])
 with c1:
-    tickers_input = st.text_input("Ticker(s)", "^IXIC", help="Varios separados por coma: ^IXIC, ^GSPC, SPY")
+    tickers_input = st.text_input("Ticker(s)", "^IXIC", help="Varios: ^IXIC, ^GSPC, SPY")
     tickers = [t.strip() for t in tickers_input.split(",") if t.strip()]
 with c2:
-    signal_type = st.selectbox("Señal", ["X de últimas Y bajistas", "X consecutivas bajistas"])
+    signal_type = st.selectbox("Señal", ["X de últimas Y bajistas","X consecutivas bajistas"])
 with c3:
     if signal_type == "X de últimas Y bajistas":
-        threshold_x = st.number_input("Mín (X)", 1, 52, 9, 1)
+        threshold_x = st.number_input("Mín (X)",1,52,9,1)
     else:
-        consecutive_n = st.number_input("Consecutivas", 2, 52, 5, 1)
+        consecutive_n = st.number_input("Consecutivas",2,52,5,1)
 with c4:
     if signal_type == "X de últimas Y bajistas":
-        lookback_y = st.number_input("Ventana (Y)", 2, 52, 10, 1)
+        lookback_y = st.number_input("Ventana (Y)",2,52,10,1)
     else:
-        mag_filter = st.number_input("Magnitud %", 0.0, 20.0, 0.0, 0.1)
+        mag_filter = st.number_input("Magnitud %",0.0,20.0,0.0,0.1)
 with c5:
     if signal_type == "X de últimas Y bajistas":
-        mag_filter = st.number_input("Magnitud %", 0.0, 20.0, 0.0, 0.1, help="0=cualquier caída")
-    gap_val = st.number_input("Gap (sem)", 0, 52, 4, 1)
+        mag_filter = st.number_input("Magnitud %",0.0,20.0,0.0,0.1,help="0=cualquier caída")
+    gap_val = st.number_input("Gap (sem)",0,52,4,1)
 
 with st.expander("⚙ Opciones avanzadas"):
-    ac1, ac2, ac3 = st.columns(3)
+    ac1,ac2 = st.columns(2)
     with ac1:
         DEF_H = [1,2,3,4,8,13,26,39,52]
         sel_h = st.multiselect("Horizontes", DEF_H, DEF_H,
@@ -234,19 +222,13 @@ with st.expander("⚙ Opciones avanzadas"):
         if not sel_h: st.error("Selecciona ≥1"); st.stop()
         sel_h = sorted(sel_h)
     with ac2:
-        s_dd   = st.checkbox("Máx Drawdown", True)
-        s_rec  = st.checkbox("Recuperación", True)
-        s_base = st.checkbox("Baseline Incondicional", True)
-        s_pth  = st.checkbox("Trayectorias", True)
-    with ac3:
-        s_boot  = st.checkbox("Bootstrap (10K)", True)
+        s_boot  = st.checkbox("Bootstrap (10K permutaciones)", True)
         s_cross = st.checkbox("Cross-Asset", True)
         s_uw    = st.checkbox("Underwater", True)
         cross_tickers_input = ""
         if s_cross:
             cross_tickers_input = st.text_input("Tickers cross", "^VIX, TLT, GLD, SPY")
 
-# Validation
 if signal_type == "X de últimas Y bajistas" and threshold_x > lookback_y:
     st.error("X no puede ser mayor que Y"); st.stop()
 
@@ -285,56 +267,40 @@ def sig_consec(df, n, g):
         if last is None or (d-last).days >= g*7: f.append(d); last = d
     return df, f
 
-def fwd_ret(df, sd, hs, dd, rec):
+def fwd_ret(df, sd, hs):
+    """Forward returns + max loss + max DD + recovery + weeks to bottom."""
     c = df["Close"]; mh = max(hs); rows = []
     for d in sd:
         i = c.index.get_loc(d); p = c.iloc[i]
         r = {"date":d, "price":p}
-        ct = max(0, i-10); r["trail"] = (p/c.iloc[ct]-1) if ct < i else np.nan
         for h in hs:
             t = i+h; r[f"{h}w"] = (c.iloc[t]/p-1) if t < len(c) else np.nan
-        if dd:
-            e = min(i+mh+1, len(c))
-            if i+1 < e:
-                mn = c.iloc[i:e].min(); r["mloss"] = mn/p-1
-                pk = c.iloc[max(0,i-mh):i+1].max(); r["mdd"] = mn/pk-1
-            else: r["mloss"] = r["mdd"] = np.nan
-        if rec:
-            lim = min(i+mh*2, len(c)); rw = np.nan
-            for fi in range(i+1, lim):
-                if c.iloc[fi] >= p: rw = fi-i; break
-            r["rec"] = rw
+        # Max loss + weeks to bottom
+        e = min(i+mh+1, len(c))
+        if i+1 < e:
+            fut = c.iloc[i:e]
+            mn_val = fut.min(); mn_idx = fut.values.argmin()
+            r["mloss"] = mn_val/p-1
+            r["w2b"] = mn_idx  # weeks to bottom (0 = signal week itself)
+            pk = c.iloc[max(0,i-mh):i+1].max()
+            r["mdd"] = mn_val/pk-1
+        else:
+            r["mloss"] = r["mdd"] = r["w2b"] = np.nan
+        # Recovery
+        lim = min(i+mh*2, len(c)); rw = np.nan
+        for fi in range(i+1, lim):
+            if c.iloc[fi] >= p: rw = fi-i; break
+        r["rec"] = rw
         rows.append(r)
     return pd.DataFrame(rows)
 
-def bl_baseline(df, hs):
-    c = df["Close"]; b = {}
-    for h in hs:
-        f = (c.shift(-h)/c-1).dropna()
-        b[HL.get(h,f"{h}S")] = {"avg":f.mean(),"med":f.median(),"pos":(f>0).mean()}
-    return pd.DataFrame(b).T
+def current_drawdown(df):
+    """Drawdown actual desde máximo de 52 semanas."""
+    c = df["Close"]
+    peak_52 = c.iloc[-52:].max() if len(c) >= 52 else c.max()
+    current = c.iloc[-1]
+    return (current / peak_52 - 1), peak_52, current
 
-def ttest(df, sd, hs):
-    c = df["Close"]; res = {}
-    for h in hs:
-        lb = HL.get(h,f"{h}S"); af = (c.shift(-h)/c-1).dropna()
-        sf = pd.Series([c.iloc[c.index.get_loc(d)+h]/c.iloc[c.index.get_loc(d)]-1
-                        for d in sd if c.index.get_loc(d)+h < len(c)]).dropna()
-        if len(sf) >= 2: ts, pv = scipy_stats.ttest_ind(sf, af, equal_var=False)
-        else: ts = pv = np.nan
-        res[lb] = {"sig_avg":sf.mean() if len(sf)>0 else np.nan, "base_avg":af.mean(),
-                    "diff":(sf.mean()-af.mean()) if len(sf)>0 else np.nan,
-                    "t":ts, "p":pv, "n":len(sf)}
-    return pd.DataFrame(res).T
-
-def get_paths(df, sd, mw):
-    c = df["Close"]; ps = {}
-    for d in sd:
-        i = c.index.get_loc(d); e = min(i+mw+1, len(c))
-        p = c.iloc[i:e]; ps[d.strftime("%Y-%m-%d")] = (p/p.iloc[0]*100).values
-    return ps
-
-# NO @st.cache_data — DatetimeIndex is unhashable
 def bootstrap_test(df, signal_dates, horizons, n_perms=10000):
     c = df["Close"]; n_sig = len(signal_dates); max_h = max(horizons)
     real_avgs = {}
@@ -349,7 +315,7 @@ def bootstrap_test(df, signal_dates, horizons, n_perms=10000):
     if len(valid) < n_sig: return real_avgs, {}, {}
     rng = np.random.default_rng(42)
     bd = {HL.get(h,f"{h}S"):[] for h in horizons}
-    c_arr = c.values  # numpy for speed
+    c_arr = c.values
     for _ in range(n_perms):
         si = rng.choice(valid, size=n_sig, replace=False)
         for h in horizons:
@@ -395,7 +361,7 @@ def underwater(df, signal_dates, max_w):
         idx = c.index.get_loc(d); p0 = c.iloc[idx]
         end = min(idx+max_w+1, len(c))
         ret = c.iloc[idx:end].values / p0 - 1
-        curves[d.strftime("%Y-%m-%d")] = {"ret":ret, "uw":np.minimum.accumulate(ret)}
+        curves[d.strftime("%Y-%m-%d")] = np.minimum.accumulate(ret)
     return curves
 
 # ═══════════════════════════════════════════════
@@ -413,13 +379,10 @@ def _fp(v):
     if pd.isna(v): return "—"
     return f"{v:+.2%}" if v!=0 else "0.00%"
 
-def build_fwd(fdf, hs, dd, rec):
-    cols = [("Fecha","date","dt"),("Precio","price","pr"),("Trail 10s","trail","pct")]
+def build_fwd(fdf, hs):
+    cols = [("Fecha","date","dt"),("Precio","price","pr")]
     for h in hs: cols.append((HL.get(h,f"{h}S"), f"{h}w", "pct"))
-    if dd:
-        if "mloss" in fdf.columns: cols.append(("Máx Pérdida","mloss","pct"))
-        if "mdd" in fdf.columns: cols.append(("Máx DD","mdd","pct"))
-    if rec and "rec" in fdf.columns: cols.append(("Rec","rec","rc"))
+    cols += [("Máx Pérdida","mloss","pct"),("Sem→Suelo","w2b","w"),("Máx DD","mdd","pct"),("Rec","rec","w")]
     hdr = "".join(f'<th>{c[0]}</th>' for c in cols)
     body = ""
     for _, row in fdf.iterrows():
@@ -429,8 +392,9 @@ def build_fwd(fdf, hs, dd, rec):
             if fmt=="dt": cells += f'<td style="text-align:left">{v.strftime("%Y-%m-%d") if pd.notna(v) else "—"}</td>'
             elif fmt=="pr": cells += f'<td>{v:.2f}</td>'
             elif fmt=="pct": cells += f'<td class="{_cc(v)}">{_fp(v)}</td>'
-            elif fmt=="rc": cells += f'<td class="muted">{"—" if pd.isna(v) else f"{int(v)}s"}</td>'
+            elif fmt=="w": cells += f'<td class="muted">{"—" if pd.isna(v) else f"{int(v)}s"}</td>'
         body += f"<tr>{cells}</tr>\n"
+    # Footer
     fc = ""
     for nm,k,fmt in cols:
         if fmt=="dt": fc += f'<td style="text-align:left">Resumen (N={len(fdf)})</td>'
@@ -439,42 +403,13 @@ def build_fwd(fdf, hs, dd, rec):
             vs = fdf[k].dropna()
             if len(vs)>0:
                 a=vs.mean(); hr=(vs>0).mean()
-                fc += f'<td><span class="{"pos" if a>0 else "neg"}">{a:+.2%}</span><br><span class="muted" style="font-size:0.6rem">{hr:.0%} pos</span></td>'
+                fc += f'<td><span class="{"pos" if a>0 else "neg"}">{a:+.2%}</span><br><span class="muted" style="font-size:0.55rem">{hr:.0%} pos</span></td>'
             else: fc += '<td class="muted">—</td>'
-        elif fmt=="rc":
+        elif fmt=="w":
             vs = fdf[k].dropna()
-            fc += f'<td>{vs.median():.0f}s</td>' if len(vs)>0 else '<td class="muted">—</td>'
+            if len(vs)>0: fc += f'<td>{vs.median():.0f}s</td>'
+            else: fc += '<td class="muted">—</td>'
     return f'<div class="tbl-wrap"><table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody><tfoot><tr>{fc}</tr></tfoot></table></div>'
-
-def build_summ(fdf, hs, dd, rec):
-    metrics = [("Trail 10s","trail")]
-    for h in hs: metrics.append((HL.get(h,f"{h}S"), f"{h}w"))
-    if dd:
-        if "mloss" in fdf.columns: metrics.append(("Máx Pérdida","mloss"))
-        if "mdd" in fdf.columns: metrics.append(("Máx DD","mdd"))
-    hdr = "<th>Métrica</th><th>Media</th><th>Mediana</th><th>% Pos</th><th>Mejor</th><th>Peor</th>"
-    body = ""
-    for nm,k in metrics:
-        v = fdf[k].dropna()
-        if len(v)==0:
-            body += f'<tr><td style="text-align:left">{nm}</td>'+'<td class="muted">—</td>'*5+'</tr>'; continue
-        a,m,ps,b,w = v.mean(),v.median(),(v>0).mean(),v.max(),v.min()
-        body += f'<tr><td style="text-align:left">{nm}</td><td class="{_cc(a)}">{_fp(a)}</td><td class="{_cc(m)}">{_fp(m)}</td><td>{ps:.0%}</td><td class="pos">{_fp(b)}</td><td class="neg">{_fp(w)}</td></tr>'
-    if rec and "rec" in fdf.columns:
-        rv = fdf["rec"].dropna()
-        if len(rv)>0:
-            pr = fdf["rec"].notna().mean()
-            body += f'<tr><td style="text-align:left">Recuperación</td><td>{rv.mean():.1f}s</td><td>{rv.median():.0f}s</td><td>{pr:.0%}</td><td class="pos">{rv.min():.0f}s</td><td class="neg">{rv.max():.0f}s</td></tr>'
-    return f'<table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table>'
-
-def build_bl(tdf):
-    hdr = "<th>Horizonte</th><th>Señal</th><th>Baseline</th><th>Diff</th><th>t</th><th>p-valor</th><th>N</th>"
-    body = ""
-    for idx,row in tdf.iterrows():
-        dc = _cc(row["diff"]) if pd.notna(row["diff"]) else "muted"
-        pc = "highlight" if pd.notna(row["p"]) and row["p"]<0.05 else ""
-        body += f'<tr><td style="text-align:left">{idx}</td><td class="{_cc(row["sig_avg"])}">{_fp(row["sig_avg"])}</td><td>{_fp(row["base_avg"])}</td><td class="{dc}">{_fp(row["diff"])}</td><td>{row["t"]:.2f}</td><td class="{pc}">{"—" if pd.isna(row["p"]) else f"{row['p']:.4f}"}</td><td>{row["n"]:.0f}</td></tr>'
-    return f'<table class="ptable"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table>'
 
 def build_cross(cadf, cdfs, kh):
     tks = list(cdfs.keys())
@@ -517,34 +452,6 @@ def ch_rolling(df, thr):
     fig.update_layout(**_L(height=220, showlegend=False, yaxis=dict(title="Sem. bajistas")))
     return fig
 
-def ch_paths(ps):
-    fig = go.Figure()
-    for lb,p in ps.items():
-        fig.add_trace(go.Scatter(x=list(range(len(p))),y=p,mode="lines",name=lb,
-                                 line=dict(width=1.2,color=P["pos"] if p[-1]>=100 else P["neg"]),opacity=0.35))
-    ml = max(len(p) for p in ps.values())
-    av = [np.mean([p[i] for p in ps.values() if i<len(p)]) for i in range(ml)]
-    md = [np.median([p[i] for p in ps.values() if i<len(p)]) for i in range(ml)]
-    fig.add_trace(go.Scatter(x=list(range(len(av))),y=av,mode="lines",name="Media",line=dict(width=3,color=P["gold"])))
-    fig.add_trace(go.Scatter(x=list(range(len(md))),y=md,mode="lines",name="Mediana",line=dict(width=2.5,color=P["cyan"],dash="dot")))
-    fig.add_hline(y=100,line_dash="dash",line_color=P["brd2"],line_width=1)
-    fig.update_layout(**_L(height=390, xaxis=dict(title="Semanas →"), yaxis=dict(title="Indexado (100)")))
-    return fig
-
-def ch_dist(fdf, hs, bl=None):
-    avgs = [fdf[f"{h}w"].dropna().mean()*100 for h in hs]
-    meds = [fdf[f"{h}w"].dropna().median()*100 for h in hs]
-    xl = [HL.get(h,f"{h}S") for h in hs]
-    fig = go.Figure()
-    fig.add_trace(go.Bar(x=xl,y=avgs,name="Media Señal",marker_color=[P["pos"] if v>=0 else P["neg"] for v in avgs],opacity=0.85))
-    if bl is not None:
-        bv = [bl.loc[HL.get(h,f"{h}S"),"avg"]*100 for h in hs]
-        fig.add_trace(go.Bar(x=xl,y=bv,name="Baseline",marker_color=P["chart_bar"],opacity=0.5))
-    fig.add_trace(go.Scatter(x=xl,y=meds,name="Mediana",mode="lines+markers",line=dict(color=P["gold"],width=2.5),marker=dict(size=6)))
-    fig.add_hline(y=0,line_dash="dash",line_color=P["brd2"],line_width=1)
-    fig.update_layout(**_L(height=310, barmode="group", yaxis=dict(title="Retorno %"), xaxis=dict(title="Horizonte")))
-    return fig
-
 def ch_heat(fdf, hs):
     rc = [f"{h}w" for h in hs]; hm = fdf[rc].copy()
     hm.index = [d.strftime("%Y-%m-%d") for d in fdf["date"]]
@@ -566,30 +473,32 @@ def ch_boot(bd, ra, pct, hlabel):
                   annotation_text=f"Señal: {real*100:.2f}% (P{pc:.0f})",
                   annotation_font=dict(color=P["gold"],size=11,family="IBM Plex Mono"),annotation_position="top")
     fig.add_vline(x=np.median(dist)*100,line_color=P["t3"],line_width=1,line_dash="dash")
-    fig.update_layout(**_L(height=300, showlegend=False, xaxis=dict(title=f"{hlabel} Ret. Medio (%)"), yaxis=dict(title="Frecuencia")))
+    fig.update_layout(**_L(height=280, showlegend=False, xaxis=dict(title=f"{hlabel} Ret. Medio (%)"), yaxis=dict(title="Frecuencia")))
     return fig
 
 def ch_uw(uw_curves):
     fig = go.Figure(); max_len = 0
-    for lb,data in uw_curves.items():
-        uw = data["uw"]*100; max_len = max(max_len, len(uw))
-        fig.add_trace(go.Scatter(x=list(range(len(uw))),y=uw,mode="lines",name=lb,line=dict(width=1.2,color=P["neg"]),opacity=0.35))
-    avg_uw = [np.mean([d["uw"][i]*100 for d in uw_curves.values() if i<len(d["uw"])]) for i in range(max_len)]
-    med_uw = [np.median([d["uw"][i]*100 for d in uw_curves.values() if i<len(d["uw"])]) for i in range(max_len)]
-    fig.add_trace(go.Scatter(x=list(range(len(avg_uw))),y=avg_uw,mode="lines",name="Media DD",line=dict(width=3,color=P["gold"])))
-    fig.add_trace(go.Scatter(x=list(range(len(med_uw))),y=med_uw,mode="lines",name="Mediana DD",line=dict(width=2.5,color=P["cyan"],dash="dot")))
+    for lb, uw in uw_curves.items():
+        u = uw*100; max_len = max(max_len, len(u))
+        fig.add_trace(go.Scatter(x=list(range(len(u))),y=u,mode="lines",name=lb,
+                                 line=dict(width=1.2,color=P["neg"]),opacity=0.35))
+    avg = [np.mean([uw_curves[k][i]*100 for k in uw_curves if i<len(uw_curves[k])]) for i in range(max_len)]
+    med = [np.median([uw_curves[k][i]*100 for k in uw_curves if i<len(uw_curves[k])]) for i in range(max_len)]
+    fig.add_trace(go.Scatter(x=list(range(len(avg))),y=avg,mode="lines",name="Media",line=dict(width=3,color=P["gold"])))
+    fig.add_trace(go.Scatter(x=list(range(len(med))),y=med,mode="lines",name="Mediana",line=dict(width=2.5,color=P["cyan"],dash="dot")))
     fig.add_hline(y=0,line_dash="dash",line_color=P["brd2"],line_width=1)
-    fig.update_layout(**_L(height=370, xaxis=dict(title="Semanas →"), yaxis=dict(title="Drawdown (%)")))
+    fig.update_layout(**_L(height=350, xaxis=dict(title="Semanas →"), yaxis=dict(title="Drawdown (%)")))
     return fig
 
 # ═══════════════════════════════════════════════
 # ANÁLISIS
 # ═══════════════════════════════════════════════
 
-def analyze(tk, wdf, st_type, sigs, hs, dd, rec, base, pth, boot, cross, cross_in, uw, desc, mag):
+def analyze(tk, wdf, st_type, sigs, hs, boot, cross, cross_in, uw, desc, mag):
     tw = len(wdf.dropna(subset=["ret"]))
     rar = len(sigs)/tw*100 if tw > 0 else 0
     mag_txt = f" (≥{mag:.1f}%)" if mag > 0 else ""
+    dd_pct, dd_peak, dd_cur = current_drawdown(wdf)
 
     st.markdown(f"""<div class="cards">
         <div class="sc"><div class="sc-l">Ticker</div><div class="sc-v gd">{tk.upper()}</div></div>
@@ -597,11 +506,13 @@ def analyze(tk, wdf, st_type, sigs, hs, dd, rec, base, pth, boot, cross, cross_i
         <div class="sc"><div class="sc-l">Histórico</div><div class="sc-v">{wdf.index[0].strftime('%Y')}–{wdf.index[-1].strftime('%Y')}</div></div>
         <div class="sc"><div class="sc-l">Señales</div><div class="sc-v">{len(sigs)}</div></div>
         <div class="sc"><div class="sc-l">Rareza</div><div class="sc-v">{rar:.2f}%</div></div>
+        <div class="sc"><div class="sc-l">DD desde máx 52s</div><div class="sc-v {"neg" if dd_pct < -0.05 else ""}">{dd_pct:+.1%}</div></div>
     </div>""", unsafe_allow_html=True)
 
     if not sigs:
         st.warning("No se encontraron señales."); return None
 
+    # Status bar
     if st_type == "X de últimas Y bajistas":
         cur = int(wdf["rd"].iloc[-1]) if pd.notna(wdf["rd"].iloc[-1]) else 0
         on = cur >= threshold_x; kind = f"de últimas {lookback_y}"
@@ -612,28 +523,21 @@ def analyze(tk, wdf, st_type, sigs, hs, dd, rec, base, pth, boot, cross, cross_i
     st.markdown(f'<div class="stbar"><div class="dot {"on" if on else "off"}"></div>'
                 f'<span class="stbar-t"><b>{cur}</b> semanas bajistas {kind} · {lbl}</span></div>', unsafe_allow_html=True)
 
+    # 1. Precio con señales
     st.markdown('<div class="sh">Precio · Señales</div>', unsafe_allow_html=True)
     st.plotly_chart(ch_price(wdf, sigs), use_container_width=True)
 
+    # 2. Contador (solo X de Y)
     if st_type == "X de últimas Y bajistas":
         st.markdown(f'<div class="sh">Semanas Bajistas · Últimas {lookback_y}</div>', unsafe_allow_html=True)
         st.plotly_chart(ch_rolling(wdf, threshold_x), use_container_width=True)
 
+    # 3. Tabla de retornos futuros (con max loss, weeks to bottom, max DD, recovery en footer)
     st.markdown('<div class="sh">Retornos Futuros</div>', unsafe_allow_html=True)
-    fd = fwd_ret(wdf, sigs, hs, dd, rec)
-    st.markdown(build_fwd(fd, hs, dd, rec), unsafe_allow_html=True)
+    fd = fwd_ret(wdf, sigs, hs)
+    st.markdown(build_fwd(fd, hs), unsafe_allow_html=True)
 
-    st.markdown('<div class="sh">Estadísticas</div>', unsafe_allow_html=True)
-    st.markdown(build_summ(fd, hs, dd, rec), unsafe_allow_html=True)
-
-    if base:
-        st.markdown('<div class="sh">Señal vs Baseline</div>', unsafe_allow_html=True)
-        td = ttest(wdf, sigs, hs)
-        st.markdown(build_bl(td), unsafe_allow_html=True)
-        sig_h = td[td["p"]<0.05].index.tolist()
-        if sig_h: st.success(f"Significativo (p<0.05): **{', '.join(sig_h)}**")
-        else: st.info("Sin diferencia significativa (p>0.05).")
-
+    # 4. Bootstrap
     if boot and len(sigs) >= 2:
         st.markdown('<div class="sh">Bootstrap · 10.000 Permutaciones</div>', unsafe_allow_html=True)
         with st.spinner("Bootstrap..."):
@@ -651,15 +555,22 @@ def analyze(tk, wdf, st_type, sigs, hs, dd, rec, base, pth, boot, cross, cross_i
                     st.markdown(f"""<div class="boot-box">
                         <div class="bb-row"><span class="bb-label">{lb}</span><span class="bb-val {cls}">{_fp(rv)}</span></div>
                         <div class="bb-row"><span class="bb-label">Percentil</span><span class="bb-val {cls}">P{pv:.0f}</span></div>
-                        <div class="bb-row"><span class="bb-label"></span><span class="bb-val" style="font-size:0.68rem">{interp}</span></div>
+                        <div class="bb-row"><span class="bb-label"></span><span class="bb-val" style="font-size:0.65rem">{interp}</span></div>
                     </div>""", unsafe_allow_html=True)
             best_lb = max(pct, key=lambda k: abs(pct[k]-50) if pd.notna(pct[k]) else 0)
             st.plotly_chart(ch_boot(bd, ra, pct, best_lb), use_container_width=True)
 
+    # 5. Heatmap
+    if len(sigs) > 1:
+        st.markdown('<div class="sh">Mapa de Calor</div>', unsafe_allow_html=True)
+        st.plotly_chart(ch_heat(fd, hs), use_container_width=True)
+
+    # 6. Underwater
     if uw and len(sigs) > 1:
         st.markdown('<div class="sh">Curvas Underwater</div>', unsafe_allow_html=True)
         st.plotly_chart(ch_uw(underwater(wdf, sigs, max(hs))), use_container_width=True)
 
+    # 7. Cross-asset
     if cross and cross_in:
         st.markdown('<div class="sh">Cross-Asset</div>', unsafe_allow_html=True)
         with st.spinner("Cross-asset..."):
@@ -668,21 +579,13 @@ def analyze(tk, wdf, st_type, sigs, hs, dd, rec, base, pth, boot, cross, cross_i
             ca_df, kh = cross_ret(sigs, ca_dfs, hs)
             st.markdown(build_cross(ca_df, ca_dfs, kh), unsafe_allow_html=True)
 
-    if pth and len(sigs) > 1:
-        st.markdown('<div class="sh">Trayectorias · Indexadas a 100</div>', unsafe_allow_html=True)
-        st.plotly_chart(ch_paths(get_paths(wdf, sigs, max(hs))), use_container_width=True)
-
-    st.markdown('<div class="sh">Distribución</div>', unsafe_allow_html=True)
-    st.plotly_chart(ch_dist(fd, hs, bl_baseline(wdf, hs) if base else None), use_container_width=True)
-
-    if len(sigs) > 1:
-        st.markdown('<div class="sh">Mapa de Calor</div>', unsafe_allow_html=True)
-        st.plotly_chart(ch_heat(fd, hs), use_container_width=True)
-
     csv = fd.copy(); csv["date"] = csv["date"].dt.strftime("%Y-%m-%d")
     return csv
 
-# ═══ MAIN ═══
+
+# ═══════════════════════════════════════════════
+# MAIN
+# ═══════════════════════════════════════════════
 
 if run:
     aw, asig, acsv = {}, {}, {}
@@ -700,13 +603,11 @@ if run:
             desc = f"{consecutive_n} consecutivas"
         aw[tk] = w; asig[tk] = s
         if not multi:
-            csv = analyze(tk, w, signal_type, s, sel_h, s_dd, s_rec, s_base, s_pth,
-                          s_boot, s_cross, cross_tickers_input, s_uw, desc, mag_filter)
+            csv = analyze(tk, w, signal_type, s, sel_h, s_boot, s_cross, cross_tickers_input, s_uw, desc, mag_filter)
             if csv is not None: acsv[tk] = csv
         else:
             with st.expander(f"**{tk.upper()}** · {len(s)} señales", expanded=(i==0)):
-                csv = analyze(tk, w, signal_type, s, sel_h, s_dd, s_rec, s_base, s_pth,
-                              s_boot, s_cross, cross_tickers_input, s_uw, desc, mag_filter)
+                csv = analyze(tk, w, signal_type, s, sel_h, s_boot, s_cross, cross_tickers_input, s_uw, desc, mag_filter)
                 if csv is not None: acsv[tk] = csv
 
     # Multi comparison
@@ -717,7 +618,7 @@ if run:
         body = ""
         for tk in tickers:
             if tk not in asig or not asig[tk]: continue
-            f = fwd_ret(aw[tk], asig[tk], sel_h, False, False)
+            f = fwd_ret(aw[tk], asig[tk], sel_h)
             tw = len(aw[tk].dropna(subset=["ret"]))
             rar = len(asig[tk])/tw*100 if tw > 0 else 0
             row = f'<td style="text-align:left" class="gold">{tk.upper()}</td><td>{len(asig[tk])}</td><td>{rar:.2f}%</td>'
